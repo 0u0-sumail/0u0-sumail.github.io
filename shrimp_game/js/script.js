@@ -2314,7 +2314,7 @@ function scene12FinalTransform(){
 function scene11ApplyViewedState(){
   scene11GemChoices.querySelectorAll('[data-gem-art]').forEach(gem=>{
     const num=Number(gem.dataset.gemArt);
-    gem.style.opacity=scene11ViewedDetails.has(num)?'0.7':'1';
+    gem.style.opacity=scene11ViewedDetails.has(num)?'0.3':'1';
   });
   // The arrow never appears until ALL five gem reports have been completed.
   const complete=[12,13,14,15,16].every(n=>scene11ViewedDetails.has(n));
