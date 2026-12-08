@@ -241,15 +241,15 @@
         break;
       case 'crunch':
         // Fry batter: a punchy initial snap, followed by gritty, uneven crispy crumble.
-        noise(t,.11,.31,1100);
-        noise(t+.025,.09,.20,3000);
-        noise(t+.078,.17,.19,1850);
+        noise(t,.11,.676,1100);
+        noise(t+.025,.09,.442,3000);
+        noise(t+.078,.17,.429,1850);
         for(let i=0;i<11;i++){
           const at=t+.06+i*.023+Math.random()*.016;
-          noise(at,.025+Math.random()*.045,.055+Math.random()*.09,1800+Math.random()*3400);
+          noise(at,.025+Math.random()*.045,.1222+Math.random()*.195,1800+Math.random()*3400);
         }
-        osc(125,t,.14,.080,'triangle',state.effects,{end:78});
-        noise(t+.24,.18,.065,1350);
+        osc(125,t,.14,.1742,'triangle',state.effects,{end:78});
+        noise(t+.24,.18,.1443,1350);
         break;
       case 'signalCut':
         noise(t,.075,.17,120);
@@ -352,7 +352,7 @@
     const now=c.currentTime;
     gemAmbientBus.gain.cancelScheduledValues(now);
     gemAmbientBus.gain.setValueAtTime(gemAmbientBus.gain.value,now);
-    gemAmbientBus.gain.linearRampToValueAtTime(.145,now+.95);
+    gemAmbientBus.gain.linearRampToValueAtTime(.17,now+.95);
     if(!gemAmbientRunning){ gemAmbientRunning=true; gemAmbientTick(); }
   }
   function gemAmbienceStop(){
@@ -367,9 +367,55 @@
       gemAmbientBus.gain.linearRampToValueAtTime(0,now+.85);
     }
   }
-  // Ambient is attached ONLY to active news screens. Gem choice is quiet.
-  function newsBedStart(){gemAmbienceStart();}
-  function newsBedStop(){gemAmbienceStop();}
+  // Scene 9 onward: keep the ORIGINAL random gem clinks and layer the new
+  // quiet electronic news music underneath. Neither replaces the other.
+  const newsBgmUrl='audio/shrimp_news_dark_underlay_no_bells.mp3';
+  let newsBgmBufferPromise=null;
+  let newsBgmSource=null;
+  let newsBgmGain=null;
+  let newsBgmWanted=false;
+  function loadNewsBgm(){
+    if(!newsBgmBufferPromise){
+      newsBgmBufferPromise=fetch(newsBgmUrl)
+        .then(r=>{if(!r.ok)throw new Error(`News BGM HTTP ${r.status}`);return r.arrayBuffer();})
+        .then(ab=>state.ctx.decodeAudioData(ab))
+        .catch(err=>{newsBgmBufferPromise=null;throw err;});
+    }
+    return newsBgmBufferPromise;
+  }
+  async function newsBgmStart(){
+    newsBgmWanted=true;
+    if(!ready() || newsBgmSource)return;
+    try{
+      const buffer=await loadNewsBgm();
+      // Ignore delayed download/decode if the news has already ended.
+      if(!newsBgmWanted || newsBgmSource)return;
+      const c=state.ctx;
+      const src=c.createBufferSource(), gain=c.createGain();
+      src.buffer=buffer;
+      src.loop=true;
+      // Subtle boost from the earlier underlay; stays below the announcer.
+      gain.gain.setValueAtTime(0,c.currentTime);
+      gain.gain.linearRampToValueAtTime(.35,c.currentTime+.85);
+      src.connect(gain);gain.connect(state.master);
+      newsBgmSource=src;
+      newsBgmGain=gain;
+      src.start();
+    }catch(err){console.warn('News BGM unavailable:',err);}
+  }
+  function newsBgmStop(){
+    newsBgmWanted=false;
+    if(!newsBgmSource || !state.ctx)return;
+    const src=newsBgmSource,gain=newsBgmGain,c=state.ctx;
+    newsBgmSource=null;newsBgmGain=null;
+    gain.gain.cancelScheduledValues(c.currentTime);
+    gain.gain.setValueAtTime(gain.gain.value,c.currentTime);
+    gain.gain.linearRampToValueAtTime(0,c.currentTime+.65);
+    try{src.stop(c.currentTime+.68);}catch(e){}
+    src.onended=()=>{src.disconnect();gain.disconnect();};
+  }
+  function newsBedStart(){gemAmbienceStart();void newsBgmStart();}
+  function newsBedStop(){gemAmbienceStop();newsBgmStop();}
   function scene8Silence(){
     if(!ready())return;
     state.scene8MusicOff=true;
