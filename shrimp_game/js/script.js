@@ -1562,6 +1562,14 @@ function resetSceneEight() {
 
   scene8EatButton.classList.remove("is-visible");
   scene8EatButtonArt.classList.remove("is-visible");
+  scene8EatButtonArt.style.removeProperty("transition");
+  scene8EatButtonArt.style.removeProperty("opacity");
+  const scene8EatButtonHover = document.querySelector("#scene8EatButtonHover");
+  if (scene8EatButtonHover) {
+    scene8EatButtonHover.style.removeProperty("visibility");
+    scene8EatButtonHover.style.removeProperty("opacity");
+    scene8EatButtonHover.style.removeProperty("transition");
+  }
   scene8EatButton.disabled = true;
 
   scene8Set(scene8Sight, { opacity: "0", transform: "translateY(-4%)" });
@@ -1670,7 +1678,16 @@ async function handleScene8EatButton() {
   scene8State.biteDone = true;
   scene8EatButton.disabled = true;
   scene8EatButton.classList.remove("is-visible");
+  // Hide both normal and hover artwork immediately, without the original .36s fade.
+  scene8EatButtonArt.style.transition = "none";
   scene8EatButtonArt.classList.remove("is-visible");
+  scene8EatButtonArt.style.opacity = "0";
+  const scene8EatButtonHover = document.querySelector("#scene8EatButtonHover");
+  if (scene8EatButtonHover) {
+    scene8EatButtonHover.style.transition = "none";
+    scene8EatButtonHover.style.opacity = "0";
+    scene8EatButtonHover.style.visibility = "hidden";
+  }
 
   scene8LiftFrame.style.transition = "transform .82s cubic-bezier(.22,.61,.36,1)";
   // Larger/closer, shifted left/down to keep the chopstick tips in frame.

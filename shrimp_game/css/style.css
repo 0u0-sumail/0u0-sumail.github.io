@@ -1507,17 +1507,16 @@ body {
 
 /* Scene 8 hover: original full-canvas asset, not a resized button crop. */
 .scene8-eatbutton-hover { z-index:9; pointer-events:none; opacity:0; }
-.scene-eight:has(#scene8EatButton.is-visible) #scene8EatButton:hover ~ .scene8-eatbutton-hover { opacity:1; }
-/* Sibling button is after both images in markup: use :has() on container instead. */
-.scene-eight:has(#scene8EatButton:hover) .scene8-eatbutton-hover,
-.scene-eight:has(#scene8EatButton:focus-visible) .scene8-eatbutton-hover {opacity:1;}
+/* Show hover artwork ONLY while the button is still active. */
+.scene-eight:has(#scene8EatButton.is-visible:hover) .scene8-eatbutton-hover,
+.scene-eight:has(#scene8EatButton.is-visible:focus-visible) .scene8-eatbutton-hover {opacity:1;}
 /* Keep the original translucent glass beneath the narration text. */
 .scene8-gem-canvas { z-index:11; pointer-events:none; }
 .scene8-words { z-index:13; }
 /* Uploaded yeatbutton artwork has the same visible pixels as eatbutton;
    add a true visual hover cue using the transparent silhouette as a mask. */
-.scene-eight:has(#scene8EatButton:hover) .scene8-eatbutton-hover,
-.scene-eight:has(#scene8EatButton:focus-visible) .scene8-eatbutton-hover {
+.scene-eight:has(#scene8EatButton.is-visible:hover) .scene8-eatbutton-hover,
+.scene-eight:has(#scene8EatButton.is-visible:focus-visible) .scene8-eatbutton-hover {
   opacity: 1;
   filter: drop-shadow(0 0 2px #ffe300) drop-shadow(0 0 3px #ffe300);
 }
